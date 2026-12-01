@@ -35,7 +35,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: params.Branch,
-                    url: 'https://github.com/prajyoturkude16-sudo/PlaywrightFramework__13_Oct.git'
+                    url: 'https://github.com/shahaji96/SauceDemo_Playwright_Framework.git'
             }
         }
 

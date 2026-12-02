@@ -55,6 +55,11 @@ const test = base.extend({
     await loginPage.open();
     await loginPage.login(env.username, env.password);
     await page.waitForURL(/inventory/);
+    const inventoryPage = new InventoryPage(page);
+    await inventoryPage.inventoryItems.first().waitFor({
+      state: "visible",
+      timeout: env.timeouts.navigation,
+    });
     await use(page);
   },
 });

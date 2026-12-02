@@ -24,4 +24,5 @@ test("standard user can log in successfully", async ({ loginPage }) => {
   logger.info(
     `Verified successful navigation to inventory page: ${loginPage.page.url()}`,
   );
+  console.log();
 });

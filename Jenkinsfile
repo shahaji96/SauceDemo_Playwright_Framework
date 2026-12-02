@@ -31,9 +31,14 @@ pipeline {
         CI = 'true'
     }
 
+    options {
+        skipDefaultCheckout(true)
+    }
+
     stages {
         stage('Checkout') {
             steps {
+                deleteDir()
                 git branch: params.Branch,
                     url: 'https://github.com/shahaji96/SauceDemo_Playwright_Framework.git'
             }
@@ -96,22 +101,26 @@ pipeline {
                         echo 'Allure results were not generated; skipping Allure report publishing.'
                     }
                 } finally {
-                    emailext(
-                        to: 'shahaji315@gmail.com',
-                        subject: "Playwright ${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                        mimeType: 'text/html',
-                        body: """
-                            <p>Playwright pipeline completed with status: <b>${currentBuild.currentResult}</b>.</p>
-                            <p><b>Job:</b> ${env.JOB_NAME}<br>
-                            <b>Build:</b> #${env.BUILD_NUMBER}<br>
-                            <b>Branch:</b> ${params.Branch}<br>
-                            <b>Browser:</b> ${params.Browser}<br>
-                            <b>Suite:</b> ${params.Suite}</p>
-                            <p><a href="${env.BUILD_URL}">Open Jenkins build</a></p>
-                            <p><a href="${env.BUILD_URL}allure/">Open Allure report</a></p>
-                            <p><a href="${env.BUILD_URL}artifact/playwright-report/index.html">Open Playwright HTML report</a></p>
-                        """
-                    )
+                    try {
+                        emailext(
+                            to: 'shahaji315@gmail.com',
+                            subject: "Playwright ${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                            mimeType: 'text/html',
+                            body: """
+                                <p>Playwright pipeline completed with status: <b>${currentBuild.currentResult}</b>.</p>
+                                <p><b>Job:</b> ${env.JOB_NAME}<br>
+                                <b>Build:</b> #${env.BUILD_NUMBER}<br>
+                                <b>Branch:</b> ${params.Branch}<br>
+                                <b>Browser:</b> ${params.Browser}<br>
+                                <b>Suite:</b> ${params.Suite}</p>
+                                <p><a href="${env.BUILD_URL}">Open Jenkins build</a></p>
+                                <p><a href="${env.BUILD_URL}allure/">Open Allure report</a></p>
+                                <p><a href="${env.BUILD_URL}artifact/playwright-report/index.html">Open Playwright HTML report</a></p>
+                            """
+                        )
+                    } catch (Exception emailError) {
+                        echo "Email notification failed: ${emailError.message}. Check the Jenkins Email Extension SMTP configuration."
+                    }
                 }
             }
         }

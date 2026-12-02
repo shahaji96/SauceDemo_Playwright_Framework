@@ -79,10 +79,41 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts(
-                artifacts: 'reports/**, test-results/**, logs/**',
-                allowEmptyArchive: true
-            )
+            script {
+                try {
+                    archiveArtifacts(
+                        artifacts: 'playwright-report/**, reports/**, test-results/**, logs/**',
+                        allowEmptyArchive: true
+                    )
+
+                    if (fileExists('reports/allure-results')) {
+                        allure(
+                            includeProperties: false,
+                            jdk: '',
+                            results: [[path: 'reports/allure-results']]
+                        )
+                    } else {
+                        echo 'Allure results were not generated; skipping Allure report publishing.'
+                    }
+                } finally {
+                    emailext(
+                        to: 'shahaji315@gmail.com',
+                        subject: "Playwright ${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                        mimeType: 'text/html',
+                        body: """
+                            <p>Playwright pipeline completed with status: <b>${currentBuild.currentResult}</b>.</p>
+                            <p><b>Job:</b> ${env.JOB_NAME}<br>
+                            <b>Build:</b> #${env.BUILD_NUMBER}<br>
+                            <b>Branch:</b> ${params.Branch}<br>
+                            <b>Browser:</b> ${params.Browser}<br>
+                            <b>Suite:</b> ${params.Suite}</p>
+                            <p><a href="${env.BUILD_URL}">Open Jenkins build</a></p>
+                            <p><a href="${env.BUILD_URL}allure/">Open Allure report</a></p>
+                            <p><a href="${env.BUILD_URL}artifact/playwright-report/index.html">Open Playwright HTML report</a></p>
+                        """
+                    )
+                }
+            }
         }
     }
 }

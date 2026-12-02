@@ -6,7 +6,7 @@ import LoginPage from "../pages/LoginPage.js";
 import InventoryPage from "../pages/InventoryPage.js";
 import CheckoutPage from "../pages/CheckoutPage.js";
 import CheckoutCompletePage from "../pages/CheckoutCompletePage.js";
-import CartPage from "../pages/cartPage.js";
+import CartPage from "../pages/CartPage.js";
 import { logger } from "../utils/logger.js";
 
 /**

@@ -22,4 +22,5 @@ test("cart displays a product added from inventory", async ({
   expect(await cartPage.getCartCount()).toBe(1);
 
   logger.info(`Verified cart contains ${productName}`);
+  console.log("success");
 });

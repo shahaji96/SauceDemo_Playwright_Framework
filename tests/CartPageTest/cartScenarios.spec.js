@@ -23,4 +23,5 @@ test("cart displays a product added from inventory", async ({
 
   logger.info(`Verified cart contains ${productName}`);
   console.log("success");
+  console.log("Verification of hooks");
 });
